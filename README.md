@@ -4,12 +4,14 @@
 
 ### The Lost & Found Detective — Multi-Agent Campus Investigation & Ownership Verification Platform
 
+**Live Demo:** [https://campus-trace-ai.vercel.app/](https://campus-trace-ai.vercel.app/)
+
+[![Live on Vercel](https://img.shields.io/badge/Hosted_on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://campus-trace-ai.vercel.app/)
 [![Next.js](https://img.shields.io/badge/Next.js-16.5-0F172A?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-24_SQLite-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Gemini AI](https://img.shields.io/badge/Google_Gemini-Live_Vision_%26_NLP-4F46E5?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
-[![Cloud Run](https://img.shields.io/badge/Google_Cloud_Run-Ready-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)](https://cloud.google.com/run)
 
 *Built for the **Lost & Found Detective** hackathon challenge — turning fragmented campus lost-and-found reports into explainable multi-agent investigations with zero-leak private ownership verification.*
 
@@ -28,30 +30,37 @@
 
 ---
 
+## Screenshots
+
+<!-- TODO: Capture and commit real application screenshots under docs/screenshots/ (e.g., dashboard.png, matches.png, investigation-room.png, recovery.png) and link them here. -->
+> **TODO:** Real UI screenshots (Dashboard, Matches, Investigation Room, and Recovery) are pending capture. Visit the live deployment at [https://campus-trace-ai.vercel.app/](https://campus-trace-ai.vercel.app/) to inspect the interface interactively.
+
+---
+
 ## Six-Agent Investigation Architecture
 
 When an investigation runs (`POST /api/investigations`), [`orchestrator.ts`](src/lib/agents/orchestrator.ts) coordinates five specialist agents sequentially and feeds their structured JSON outputs into the **Master Detective** for final adjudication:
 
 ```mermaid
 flowchart TD
-    Intake["Lost & Found Intake\n(SQLite + Local Image Upload)"] --> Matcher["5-Signal Matching Engine\n(Category · Semantics · Vision · Campus Zone · Time)"]
+    Intake["Lost & Found Intake (SQLite + Local Upload)"] --> Matcher["5-Signal Matching Engine (Category, Semantics, Vision, Campus Zone, Time)"]
     Matcher --> Orch["Multi-Agent Orchestrator"]
 
-    Orch --> Vision["1. Vision Agent\nLive Gemini Vision / Image Fingerprinter"]
-    Orch --> Semantic["2. Matching Agent\nLive Gemini NLP / Concept Vectors"]
-    Orch --> Context["3. Context Agent\nCampus Zone Graph & Chronology"]
-    Orch --> Verify["4. Verification Agent\nRedacted Ownership Challenge Synthesizer"]
-    Orch --> Recovery["5. Recovery Coordinator\nCustody Desk & Gate Controller"]
+    Orch --> Vision["1. Vision Agent (Live Gemini Vision / Image Fingerprinter)"]
+    Orch --> Semantic["2. Matching Agent (Live Gemini NLP / Concept Vectors)"]
+    Orch --> Context["3. Context Agent (Campus Zone Graph & Chronology)"]
+    Orch --> Verify["4. Verification Agent (Redacted Ownership Challenge Synthesizer)"]
+    Orch --> Recovery["5. Recovery Coordinator (Custody Desk & Gate Controller)"]
 
-    Vision --> Master["6. Master Detective\nWeighted Synthesis, Conflict Detection & Verdict"]
+    Vision --> Master["6. Master Detective (Weighted Synthesis, Conflict Detection & Verdict)"]
     Semantic --> Master
     Context --> Master
     Verify --> Master
     Recovery --> Master
 
-    Master --> Gate{"Private Ownership\nVerification Passed?"}
-    Gate -- "No (HTTP 403)" --> Blocked["Handover Locked\nAwaiting Verification"]
-    Gate -- "Yes" --> Handover["Verified · Ready for Pickup\n→ Handed Over / Recovered"]
+    Master --> Gate{"Private Ownership Verification Passed?"}
+    Gate -- "No (HTTP 403)" --> Blocked["Handover Locked - Awaiting Verification"]
+    Gate -- "Yes" --> Handover["Verified Ready for Pickup - Handed Over"]
 ```
 
 ### Agent Roles & Transparency Matrix
@@ -62,7 +71,7 @@ flowchart TD
 | **Vision Agent** | Inspects uploaded raster photos (`PNG`, `JPG`, `WEBP`, `GIF`) for visual cues & discrepancies | **Live Gemini AI** (multimodal `inlineData` image analysis) | Local image metadata, dimensions, palette, and tag fingerprinter |
 | **Matching Agent** | Compares item category, semantic meaning, and attributes beyond exact keywords | **Live Gemini AI** (semantic NLP blended with concept engine) | Stemmed tokens, canonical synonym concept cosine, and color-conflict checks |
 | **Context Agent** | Evaluates campus building clusters, walk distance/minutes, and chronology | **Deterministic Fallback** *(by design)* | Campus zone coordinate graph (`CAMPUS_ZONES`) & time window bands |
-| **Verification Agent** | Generates 2–3 private ownership challenge questions without leaking secrets | **Deterministic Fallback** *(by design)* | Server-side keyword/concept extraction from held-back `private_secret` |
+| **Verification Agent** | Generates 2–3 private ownership challenge questions without leaking secrets | **Deterministic Fallback** *(by design)* | Server-side keyword/concept extraction from held-back ownership evidence |
 | **Recovery Coordinator** | Assigns custody desk and gates physical handover until verification passes | **Deterministic Fallback** *(by design)* | Custody desk routing and server-side verification gate enforcement |
 
 > Every agent card in the Investigation Room explicitly displays its **Execution Status**, **Mode Badge** (`Live Gemini AI` vs. `Deterministic Fallback`), **Agent Input**, **Agent Output**, **Weighted Contribution**, and inspectable JSON.
@@ -89,19 +98,15 @@ CampusTrace AI ships with a repeatable **12-item campus dataset** (6 lost, 6 fou
 1. **Dashboard (`/`)**: Confirm initial metrics (`6` Lost, `6` Found, `6` Potential Matches, `1` Recovered). Click **Reset Demo** anytime to restore this state.
 2. **Matches (`/matches`)**: Inspect `M-LOST-101-FOUND-201` (`Black Leather Bifold Wallet`) and review its 5-factor score breakdown.
 3. **Investigation Room (`/investigations`)**: Click **Run 6-Agent Investigation** on `M-LOST-101-FOUND-201` to view all six agent cards. Switch the selector to `[Recovered] Silver MacBook Air` to see how closed cases are rendered as historical audit records rather than pending pickups.
-4. **Recovery (`/recovery`)**: Select the Black Leather Wallet case. Confirm handover controls are locked, then answer the three private questions:
-   - `Green mountain decal inside ID sleeve`
-   - `Blue MetroLink transit pass and receipt 409`
-   - `Main Library 2nd Floor`
-   Click **Verify Ownership** → unlocks handover → click **Confirm Handover & Mark Recovered**.
+4. **Recovery (`/recovery`)**: Select the Black Leather Wallet case and confirm handover controls are locked prior to verification. Enter the claimant name and respond to the private ownership challenge questions using the private demo guide (or your own submitted item's private proof when testing newly created reports). Click **Verify Ownership** to unlock handover, then click **Confirm Handover & Mark Recovered**.
 
 ---
 
 ## Security & Privacy Guarantees
 
-- **Zero Client Secret Exposure**: `GEMINI_API_KEY` and `OPENAI_API_KEY` are read exclusively on the server in [`src/lib/aiClient.ts`](src/lib/aiClient.ts). `.env.local` is excluded via `.gitignore` and `.dockerignore`.
-- **Private Evidence Redaction**: `items.private_secret`, `items.reporter_contact`, and `verifications.expected_json` are never returned by `/api/items`, `/api/matches`, `/api/investigations`, or `/api/recovery`.
-- **Server-Enforced Verification Gate**: `PATCH /api/recovery/[matchId]/handover` rejects handover requests with `HTTP 403` unless `verifications.passed === 1` in SQLite.
+- **Zero Client Secret Exposure**: `GEMINI_API_KEY` and `OPENAI_API_KEY` are read exclusively on the server in [`src/lib/aiClient.ts`](src/lib/aiClient.ts). `.env.local` is excluded via [`.gitignore`](.gitignore) and [`.dockerignore`](.dockerignore).
+- **Private Evidence Redaction**: Held-back `private_secret` values, `reporter_contact`, and expected verification keywords (`expected_json`) are stored strictly server-side and are never returned by `/api/items`, `/api/matches`, `/api/investigations`, or `/api/recovery`.
+- **Server-Enforced Verification Gate**: `PATCH /api/recovery/[matchId]/handover` rejects handover requests with `HTTP 403` unless ownership verification has passed (`verifications.passed === 1` in SQLite).
 
 ---
 
@@ -111,7 +116,30 @@ CampusTrace AI ships with a repeatable **12-item campus dataset** (6 lost, 6 fou
 - **UI**: Tailwind CSS v4, `lucide-react`
 - **Database**: Node.js 24 built-in SQLite (`node:sqlite` `DatabaseSync`)
 - **AI**: Google Gemini API (`gemini-3.5-flash-lite` primary with model fallback chain over `x-goog-api-key`) + optional OpenAI fallback + deterministic engines
-- **Assets & Uploads**: `sharp` (raster demo assets in `public/demo-images/`) and disk upload serving via `/api/uploads/[filename]`
+- **Assets & Uploads**: `sharp` (raster demo assets in `public/demo-images/`) and filesystem upload serving via `/api/uploads/[filename]`
+
+---
+
+## Hosting, Deployment & Known Limitations
+
+### Current Live Hosting: Vercel
+
+The live hackathon demo is hosted at **[https://campus-trace-ai.vercel.app/](https://campus-trace-ai.vercel.app/)** directly from this GitHub repository:
+
+- **Runtime**: Node.js `24.x` (configured via `"engines": { "node": "24.x" }` in [`package.json`](package.json) for `node:sqlite`).
+- **Environment Variables**: `GEMINI_API_KEY` is configured as a server-side environment variable in Vercel Project Settings (never committed to Git). Without it, the app runs in Deterministic Fallback mode.
+- **Writable Storage Path**: When `process.env.VERCEL` is set, [`db.ts`](src/lib/db.ts) and [`uploads.ts`](src/lib/uploads.ts) store `campustrace.db` and uploaded files inside `os.tmpdir()/campustrace-data` (`/tmp/campustrace-data`) because Vercel's deployment bundle directory is read-only.
+
+### Ephemeral Storage & Production Limitations
+
+- **Non-Durable SQLite on Serverless**: Local SQLite in `/tmp` is **not durable** and **not shared across Vercel serverless function instances**. New reports, investigations, verification attempts, or handovers may reset on cold starts or differ across concurrent instances (while seeded demo data and `public/demo-images/` assets re-initialize automatically on each fresh instance).
+- **Non-Durable Uploaded Files**: Runtime image uploads written to `/tmp/campustrace-data/uploads` are ephemeral and instance-local, so uploaded images are not guaranteed to persist or resolve across separate serverless invocations.
+- **Production Migration Needed**: Before using CampusTrace AI in production beyond a hackathon demo, migrate [`src/lib/db.ts`](src/lib/db.ts) to a persistent managed database (e.g., **PostgreSQL**, **Cloud SQL**, or **Firestore**) and migrate [`src/lib/uploads.ts`](src/lib/uploads.ts) to durable object storage (e.g., **Vercel Blob**, **Google Cloud Storage**, or **Amazon S3**).
+- **No Campus Authentication**: Login and staff RBAC are intentionally omitted for frictionless hackathon demonstration; a production campus deployment should add institutional SSO (SAML/OIDC) and custody-desk role authorization.
+
+### Optional Alternative: Self-Hosted Docker / Cloud Run
+
+A [`Dockerfile`](Dockerfile) (`node:24-slim`) and [`.dockerignore`](.dockerignore) are also included for optional self-hosted container or single-instance Google Cloud Run (`--max-instances 1`) deployments, though this is **not** the active live hosting method. Note that container local storage (`/app/data/`) is likewise ephemeral across container restarts unless backed by external database and object storage.
 
 ---
 
@@ -151,10 +179,11 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Project Structure
 
 ```text
-├── Dockerfile                 # Multi-stage Node 24 Cloud Run production container
-├── .dockerignore              # Excludes .env*, data/, *.db*, node_modules/, .next/
 ├── .env.example               # Safe environment variable template
+├── .dockerignore              # Optional container build exclusions
+├── Dockerfile                 # Optional multi-stage Node 24 container configuration
 ├── next.config.ts             # Externalizes node:sqlite & configures Tailwind Turbopack
+├── package.json               # Node 24 engine config & Next.js scripts
 ├── public/demo-images/        # Static raster PNG & SVG assets for the 12 seeded items
 └── src/
     ├── app/
@@ -175,31 +204,3 @@ Open [http://localhost:3000](http://localhost:3000).
         ├── seedData.ts        # 12 realistic campus demo reports
         └── uploads.ts         # Local upload storage & deterministic image fingerprinter
 ```
-
----
-
-## Known Limitations & Google Cloud Run Deployment
-
-### Container Configuration
-- **[`Dockerfile`](Dockerfile) (`node:24-slim`)**: Multi-stage build using Node 24 (`node:sqlite`), non-root `nextjs` runtime user (`uid 1001`), writable `/app/data/uploads`, and `next start -H 0.0.0.0` listening on Cloud Run's injected `PORT` (`8080`).
-- **[`.dockerignore`](.dockerignore)**: Excludes `.env*` (including `.env.local`), `data/`, `*.db*`, `node_modules/`, `.next/`, and `.git` from the build context.
-- **Runtime Secrets**: Pass `GEMINI_API_KEY` via Cloud Run Secret Manager or runtime environment variables (`--set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest`).
-- **Demo Seeding**: On container cold start, `src/lib/db.ts` initializes `/app/data/campustrace.db` and seeds the 12 campus items using `public/demo-images/`.
-
-### Recommended Hackathon-Demo Deploy Command
-Use `--max-instances 1` so every request during a live demo hits the same container's SQLite database and uploaded images:
-
-```bash
-gcloud run deploy campustrace-ai \
-  --source . \
-  --region us-central1 \
-  --allow-unauthenticated \
-  --max-instances 1 \
-  --memory 1Gi \
-  --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest
-```
-
-### Persistence & Production Roadmap
-- **Local SQLite (`data/campustrace.db`)**: On Cloud Run, `/app/data/` lives on an ephemeral in-memory filesystem (`tmpfs`). Runtime reports, investigations, and handovers reset to the seeded 12 items on cold starts or new revisions, and are not shared across instances if `max-instances > 1`. For multi-instance production, migrate `src/lib/db.ts` to **Cloud SQL (PostgreSQL)** or **Cloud Firestore**.
-- **Local Upload Storage (`data/uploads/`)**: Uploaded images are stored in ephemeral container RAM (`/app/data/uploads/`). For multi-instance production, store uploads in **Google Cloud Storage (GCS)**.
-- **Institutional Auth**: Omitted for frictionless hackathon demonstration; a campus production rollout should add university SSO (SAML/OIDC) and role-based access control for custody desk staff.
