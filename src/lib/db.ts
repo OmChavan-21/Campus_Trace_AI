@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -28,7 +29,9 @@ import type {
   VerificationQuestionPublic,
 } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "campustrace-data")
+  : path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "campustrace.db");
 
 declare global {
